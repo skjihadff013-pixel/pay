@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Payment</title>
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+       font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f1f5f9;color:#0f172a}
+  .card{background:#fff;max-width:380px;width:calc(100% - 32px);padding:32px 24px;border-radius:18px;
+        box-shadow:0 10px 30px rgba(15,23,42,.08);text-align:center}
+  h1{font-size:22px;margin:8px 0 6px}
+  p{color:#475569;line-height:1.6;margin:6px 0 18px}
+  .icon{font-size:46px}
+  a.btn{display:block;padding:14px;border-radius:12px;background:#2563eb;color:#fff;
+        text-decoration:none;font-weight:600;font-size:16px}
+  .small{font-size:13px;color:#94a3b8;margin-top:14px;word-break:break-all}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="icon" id="icon">⏳</div>
+  <h1 id="title">Returning to the bot…</h1>
+  <p id="msg">বটে ফিরে যাচ্ছেন। বট আপনার পেমেন্ট চেক করে ব্যালেন্স যোগ করবে।</p>
+  <a class="btn" id="go" href="#">Open Telegram Bot</a>
+  <div class="small" id="txn"></div>
+</div>
+<script>
+(function () {
+  var href = window.location.href;
+  function grab(name) {
+    var m = href.match(new RegExp("[?&]" + name + "=([^&?#]*)", "i"));
+    return m ? decodeURIComponent(m[1].replace(/\+/g, " ")) : "";
+  }
+  var bot = grab("bot").replace(/[^A-Za-z0-9_]/g, "");
+  var txn = (grab("transactionId") || grab("transaction_id")).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 60);
+  var status = grab("status").toLowerCase();
+  var payload = txn ? "akp_" + txn : "akp_cancel";
+
+  if (!txn || status === "failed") {
+    document.getElementById("icon").textContent = "❌";
+    document.getElementById("title").textContent = "Payment not completed";
+    document.getElementById("msg").textContent = "পেমেন্ট সম্পন্ন হয়নি। বটে ফিরে আবার চেষ্টা করুন।";
+  } else {
+    document.getElementById("txn").textContent = "Transaction ID: " + txn;
+  }
+
+  var btn = document.getElementById("go");
+  if (!bot) {
+    btn.style.display = "none";
+    document.getElementById("msg").textContent += " Telegram খুলে বটে যান এবং 🧾 ENTER TRANSACTION ID চাপুন।";
+    return;
+  }
+  var link = "https://t.me/" + bot + "?start=" + encodeURIComponent(payload);
+  btn.href = link;
+  setTimeout(function () { window.location.replace(link); }, 600);
+})();
+</script>
+</body>
+</html>
